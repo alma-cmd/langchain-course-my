@@ -1,19 +1,43 @@
-from unittest import result
-
 from dotenv import load_dotenv
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_openai import ChatOpenAI
+from MenuAssistant.prompts import choice_template, chef_template
+from MenuAssistant.schemas import GeneratedMenu, GeneratedRecipe
+
 load_dotenv()
-from MenuAssistant.models import gigachat_model
 
-from MenuAssistant.chains import dishes_chain
-from MenuAssistant.callbacks import ErrorHandler
+# Модели
+gemini_model = ChatGoogleGenerativeAI(model="gemini-3.1-flash-lite", max_retries=0, temperature=0, timeout=120 )
+choice_model = gemini_model.with_structured_output(GeneratedMenu, strict=True)
 
-# Выбор блюда
+gpt_model = ChatOpenAI(model="gpt-4.1-mini", max_retries=0, temperature=0, timeout=120)
+# gpt_model = ChatOpenAI(model="gpt://b1giaff96gld1lcrpavf/yandexgpt-5-pro/latest", max_retries=0, temperature=0, timeout=120)
+recipe_model = gpt_model.with_structured_output(GeneratedRecipe, strict=True)
+
+# Выбор блюд
 text = input("Для чего предложить блюда: ")
-dishes = dishes_chain.invoke({"text": text}, config={"callbacks": [ErrorHandler()]})
+choice_template = choice_template.partial(num=5)
+choice_prompt = choice_template.format_messages(text=text)
+choise_response = choice_model.invoke(choice_prompt)
 
-for i, dish in enumerate(dishes):
+for i, dish in enumerate(choise_response.dishes):
      print(f"{i+1}. {dish}")
 
-# result = gigachat_model.invoke("Что такое Langchain в одном предложении?")
-#
-# print(result.content)
+num = input("\nВыберите номер блюда(1-5): ")
+num = int(num.strip()) - 1
+
+# Приготовление
+chef_prompt = chef_template.format_messages(dish=choise_response.dishes[num])
+recipe_response = recipe_model.invoke(chef_prompt)
+
+print(f"\n# Готовим {recipe_response.name}")
+print()
+print(f"## Ингредиенты\n")
+
+for i, ingredient in enumerate(recipe_response.ingredients, start=1):
+     print(f"{i}. {ingredient}")
+
+print()
+print(f"## Рецепт\n")
+for i, step in enumerate(recipe_response.steps, start=1):
+     print(f"{i}. {step}")
