@@ -1,18 +1,9 @@
 from dotenv import load_dotenv
-from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain_openai import ChatOpenAI
-from MenuAssistant.prompts import choice_template, chef_template
-from MenuAssistant.schemas import GeneratedMenu, GeneratedRecipe
-
 load_dotenv()
+from MenuAssistant.prompts import choice_template, chef_template
+from MenuAssistant.models import choice_model, recipe_model
 
-# Модели
-gemini_model = ChatGoogleGenerativeAI(model="gemini-3.1-flash-lite", max_retries=0, temperature=0, timeout=120 )
-choice_model = gemini_model.with_structured_output(GeneratedMenu, strict=True)
 
-gpt_model = ChatOpenAI(model="gpt-4.1-mini", max_retries=0, temperature=0, timeout=120)
-# gpt_model = ChatOpenAI(model="gpt://b1giaff96gld1lcrpavf/yandexgpt-5-pro/latest", max_retries=0, temperature=0, timeout=120)
-recipe_model = gpt_model.with_structured_output(GeneratedRecipe, strict=True)
 
 # Выбор блюд
 text = input("Для чего предложить блюда: ")
