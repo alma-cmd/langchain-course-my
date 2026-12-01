@@ -11,8 +11,10 @@ choice_template = ChatPromptTemplate([
 
 choice_template = choice_template.partial(num=5)
 
-def choice_prompt(text: str):
-    return choice_template.format_messages(text=text)
+def choice_prompt_func(input: dict):
+    return choice_template.format_messages(text=input["text"])
+
+choice_prompt = RunnableLambda(choice_prompt_func)
 
 chef_template = ChatPromptTemplate([
     SystemMessage(content="Ты домашний повар, который умеет готовить вкусную и полезную еду из продуктов, доступных в магазине."),
@@ -20,4 +22,4 @@ chef_template = ChatPromptTemplate([
     HumanMessagePromptTemplate.from_template("Предложи рецепт для приготовления: {dish}")
 ])
 
-
+chef_prompt = RunnableLambda(lambda i: chef_template.format_messages(dish=i["dish"]))
