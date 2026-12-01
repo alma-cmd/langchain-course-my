@@ -1,5 +1,4 @@
 from random import choice
-
 from MenuAssistant.schemas import GeneratedMenu, GeneratedRecipe
 from langchain_core.runnables import RunnableLambda
 
