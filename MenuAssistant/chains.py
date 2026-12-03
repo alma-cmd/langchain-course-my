@@ -16,7 +16,7 @@ emergency_dishes_chain = RunnableLambda(lambda i: ["Хлеб с маслом"])
 
 dishes_chain = dishes_chain.with_fallbacks(
     fallbacks=[emergency_dishes_chain],
-    exceptions_to_handle=([Exception])
+    exceptions_to_handle=([ValueError])
 )
 
 recipe_chain = chef_prompt | recipe_model | make_markdown_func
